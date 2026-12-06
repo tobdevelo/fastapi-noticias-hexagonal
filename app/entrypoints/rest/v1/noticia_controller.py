@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from app.adapters.persistence.mysql.config.database import get_db
 from app.adapters.persistence.mysql.noticia_mysql_adapter import NoticiaMySQLAdapter
+from app.adapters.persistence.mysql.user_mysql_adapter import UserMySQLAdapter
 from app.application.dto.command.noticia_commands import CreateNoticiaCommand, UpdateNoticiaCommand
 from app.application.dto.queries.noticia_queries import GetNoticiaByIdQuery
 from app.application.services.noticia_service import NoticiaService
@@ -18,7 +19,7 @@ router = APIRouter(prefix="/api/v1/noticias", tags=["Noticias"])
 
 
 def get_noticia_service(db: Session = Depends(get_db)) -> NoticiaService:
-    return NoticiaService(NoticiaMySQLAdapter(db))
+    return NoticiaService(NoticiaMySQLAdapter(db), UserMySQLAdapter(db))
 
 
 @router.post("/", response_model=NoticiaResponse, status_code=status.HTTP_201_CREATED)
