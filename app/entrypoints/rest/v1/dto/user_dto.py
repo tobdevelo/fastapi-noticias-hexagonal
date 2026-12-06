@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class UserUpdateRequest(BaseModel):
@@ -8,16 +8,14 @@ class UserUpdateRequest(BaseModel):
     email: Optional[EmailStr] = None
     password: Optional[str] = Field(None, min_length=6, max_length=100)
     rol: Optional[str] = None
-    activo: Optional[bool] = None
 
 
 class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     nombre: str
     email: str
     rol: str
-    activo: bool
+    activo: bool = True
     creado_en: Optional[datetime] = None
-
-    class Config:
-        from_attributes = True

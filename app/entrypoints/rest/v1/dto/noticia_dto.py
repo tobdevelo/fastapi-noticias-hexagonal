@@ -1,28 +1,26 @@
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class NoticiaCreateRequest(BaseModel):
-    titulo: str = Field(..., min_length=5, max_length=200, examples=["Nueva arquitectura en produccion"])
-    contenido: str = Field(..., min_length=10, examples=["Desarrollo implementado bajo arquitectura hexagonal con FastAPI y MySQL."])
-    estado: str = Field(default="BORRADOR", examples=["PUBLICADA"])
+    titulo: str = Field(..., min_length=3, max_length=200, examples=["Avance Arquitectura Hexagonal"])
+    contenido: str = Field(..., min_length=10, examples=["Implementación completa con FastAPI, JWT y MySQL en Railway."])
+    estado: str = Field(default="PUBLICADA", examples=["PUBLICADA"])
 
 
 class NoticiaUpdateRequest(BaseModel):
-    titulo: Optional[str] = Field(None, min_length=5, max_length=200)
+    titulo: Optional[str] = Field(None, min_length=3, max_length=200)
     contenido: Optional[str] = Field(None, min_length=10)
     estado: Optional[str] = None
 
 
 class NoticiaResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     titulo: str
     contenido: str
+    usuario_id: int
     estado: str
-    autor_id: int
-    creado_en: Optional[datetime] = None
-    actualizado_en: Optional[datetime] = None
-
-    class Config:
-        from_attributes = True
+    fecha_publicacion: Optional[datetime] = None
