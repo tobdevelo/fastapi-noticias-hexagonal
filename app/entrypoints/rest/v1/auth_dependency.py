@@ -13,7 +13,11 @@ def get_current_user(
     db: Session = Depends(get_db),
 ) -> dict:
     token = credentials.credentials
-    payload = decode_access_token(token)
+    try:
+        payload = decode_access_token(token)
+    except Exception:
+        payload = None
+
     if not payload or "sub" not in payload:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -24,14 +28,15 @@ def get_current_user(
     user_id = int(payload["sub"])
     repo = UserMySQLAdapter(db)
     user = repo.find_by_id(user_id)
-    if not user or not user.activo:
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Usuario no encontrado o inactivo.",
+            detail="Usuario no encontrado.",
         )
 
     rol_val = user.rol.value if hasattr(user.rol, "value") else str(user.rol)
     return {
+        "sub": str(user.id),
         "id": user.id,
         "user_id": user.id,
         "email": user.email,
