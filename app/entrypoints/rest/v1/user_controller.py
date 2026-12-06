@@ -2,8 +2,8 @@ from typing import List
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from app.adapters.persistence.mysql.config.database import get_db
-from app.adapters.persistence.mysql.repositories.user_repository_mysql import UserRepositoryMySQL
-from app.application.dto.user_command import UpdateUserCommand
+from app.adapters.persistence.mysql.user_mysql_adapter import UserMySQLAdapter
+from app.application.dto.command.user_commands import UpdateUserCommand
 from app.application.services.user_service import UserService
 from app.domain.models.user import User
 from app.entrypoints.rest.v1.auth_dependency import get_current_user
@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api/v1/users", tags=["Usuarios"])
 
 
 def get_user_service(db: Session = Depends(get_db)) -> UserService:
-    return UserService(UserRepositoryMySQL(db))
+    return UserService(UserMySQLAdapter(db))
 
 
 @router.get("/", response_model=List[UserResponse])

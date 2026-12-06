@@ -2,7 +2,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 from app.adapters.persistence.mysql.config.database import get_db
-from app.adapters.persistence.mysql.repositories.user_repository_mysql import UserRepositoryMySQL
+from app.adapters.persistence.mysql.user_mysql_adapter import UserMySQLAdapter
 from app.common.security import decode_access_token
 from app.domain.models.user import User
 
@@ -23,7 +23,7 @@ def get_current_user(
         )
 
     user_id = int(payload["sub"])
-    repo = UserRepositoryMySQL(db)
+    repo = UserMySQLAdapter(db)
     user = repo.find_by_id(user_id)
     if not user or not user.activo:
         raise HTTPException(

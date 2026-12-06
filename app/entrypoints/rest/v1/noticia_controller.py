@@ -2,8 +2,8 @@ from typing import List
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from app.adapters.persistence.mysql.config.database import get_db
-from app.adapters.persistence.mysql.repositories.noticia_repository_mysql import NoticiaRepositoryMySQL
-from app.application.dto.noticia_command import CreateNoticiaCommand, UpdateNoticiaCommand
+from app.adapters.persistence.mysql.noticia_mysql_adapter import NoticiaMySQLAdapter
+from app.application.dto.command.noticia_commands import CreateNoticiaCommand, UpdateNoticiaCommand
 from app.application.services.noticia_service import NoticiaService
 from app.domain.models.user import User
 from app.entrypoints.rest.v1.auth_dependency import get_current_user
@@ -17,7 +17,7 @@ router = APIRouter(prefix="/api/v1/noticias", tags=["Noticias"])
 
 
 def get_noticia_service(db: Session = Depends(get_db)) -> NoticiaService:
-    return NoticiaService(NoticiaRepositoryMySQL(db))
+    return NoticiaService(NoticiaMySQLAdapter(db))
 
 
 @router.post("/", response_model=NoticiaResponse, status_code=status.HTTP_201_CREATED)
