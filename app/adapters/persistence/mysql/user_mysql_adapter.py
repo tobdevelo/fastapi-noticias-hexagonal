@@ -1,6 +1,7 @@
 from typing import List, Optional
 from sqlalchemy.orm import Session
 from app.adapters.persistence.mysql.models import UserModel
+from app.domain.constants import UserRole
 from app.domain.models.user import User
 from app.domain.ports.user_repository_port import UserRepositoryPort
 
@@ -10,23 +11,23 @@ class UserMySQLAdapter(UserRepositoryPort):
         self.db = db
 
     def _to_domain(self, model: UserModel) -> User:
+        rol_enum = UserRole(model.rol) if model.rol in [r.value for r in UserRole] else UserRole.USER
         return User(
             id=model.id,
             nombre=model.nombre,
             email=model.email,
             password_hash=model.password_hash,
-            rol=model.rol,
-            activo=model.activo,
-            creado_en=model.creado_en,
+            rol=rol_enum,
         )
 
     def save(self, user: User) -> User:
+        rol_val = user.rol.value if hasattr(user.rol, "value") else str(user.rol)
         model = UserModel(
             nombre=user.nombre,
             email=user.email,
             password_hash=user.password_hash,
-            rol=user.rol,
-            activo=user.activo,
+            rol=rol_val,
+            activo=True,
         )
         self.db.add(model)
         self.db.commit()
@@ -48,11 +49,11 @@ class UserMySQLAdapter(UserRepositoryPort):
     def update(self, user: User) -> User:
         model = self.db.query(UserModel).filter(UserModel.id == user.id).first()
         if model:
+            rol_val = user.rol.value if hasattr(user.rol, "value") else str(user.rol)
             model.nombre = user.nombre
             model.email = user.email
             model.password_hash = user.password_hash
-            model.rol = user.rol
-            model.activo = user.activo
+            model.rol = rol_val
             self.db.commit()
             self.db.refresh(model)
         return self._to_domain(model)
