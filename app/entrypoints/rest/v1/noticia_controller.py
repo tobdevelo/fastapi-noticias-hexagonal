@@ -4,8 +4,9 @@ from sqlalchemy.orm import Session
 from app.adapters.persistence.mysql.config.database import get_db
 from app.adapters.persistence.mysql.noticia_mysql_adapter import NoticiaMySQLAdapter
 from app.application.dto.command.noticia_commands import CreateNoticiaCommand, UpdateNoticiaCommand
+from app.application.dto.queries.noticia_queries import GetNoticiaByIdQuery
 from app.application.services.noticia_service import NoticiaService
-from app.domain.models.user import User
+from app.domain.constants import NoticiaEstado
 from app.entrypoints.rest.v1.auth_dependency import get_current_user
 from app.entrypoints.rest.v1.dto.noticia_dto import (
     NoticiaCreateRequest,
@@ -23,54 +24,55 @@ def get_noticia_service(db: Session = Depends(get_db)) -> NoticiaService:
 @router.post("/", response_model=NoticiaResponse, status_code=status.HTTP_201_CREATED)
 def crear_noticia(
     request: NoticiaCreateRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
     service: NoticiaService = Depends(get_noticia_service),
 ):
     cmd = CreateNoticiaCommand(
         titulo=request.titulo,
         contenido=request.contenido,
-        estado=request.estado,
-        autor_id=current_user.id,
+        usuario_id=current_user["id"],
+        estado=NoticiaEstado(request.estado.upper()) if request.estado else NoticiaEstado.PUBLICADA,
     )
-    return service.crear_noticia(cmd)
+    return service.create(cmd)
 
 
 @router.get("/", response_model=List[NoticiaResponse])
 def listar_noticias(
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
     service: NoticiaService = Depends(get_noticia_service),
 ):
-    return service.listar_noticias()
+    return service.list_all()
 
 
 @router.get("/{noticia_id}", response_model=NoticiaResponse)
 def obtener_noticia(
     noticia_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
     service: NoticiaService = Depends(get_noticia_service),
 ):
-    return service.obtener_noticia(noticia_id)
+    return service.get_by_id(GetNoticiaByIdQuery(noticia_id=noticia_id))
 
 
 @router.put("/{noticia_id}", response_model=NoticiaResponse)
 def actualizar_noticia(
     noticia_id: int,
     request: NoticiaUpdateRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
     service: NoticiaService = Depends(get_noticia_service),
 ):
     cmd = UpdateNoticiaCommand(
+        noticia_id=noticia_id,
         titulo=request.titulo,
         contenido=request.contenido,
-        estado=request.estado,
+        estado=NoticiaEstado(request.estado.upper()) if request.estado else None,
     )
-    return service.actualizar_noticia(noticia_id, cmd, current_user)
+    return service.update(cmd, current_user)
 
 
 @router.delete("/{noticia_id}", status_code=status.HTTP_204_NO_CONTENT)
 def eliminar_noticia(
     noticia_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
     service: NoticiaService = Depends(get_noticia_service),
 ):
-    service.eliminar_noticia(noticia_id, current_user)
+    service.delete(noticia_id, current_user)

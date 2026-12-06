@@ -4,7 +4,6 @@ from sqlalchemy.orm import Session
 from app.adapters.persistence.mysql.config.database import get_db
 from app.adapters.persistence.mysql.user_mysql_adapter import UserMySQLAdapter
 from app.common.security import decode_access_token
-from app.domain.models.user import User
 
 security_scheme = HTTPBearer()
 
@@ -12,7 +11,7 @@ security_scheme = HTTPBearer()
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security_scheme),
     db: Session = Depends(get_db),
-) -> User:
+) -> dict:
     token = credentials.credentials
     payload = decode_access_token(token)
     if not payload or "sub" not in payload:
@@ -30,4 +29,11 @@ def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Usuario no encontrado o inactivo.",
         )
-    return user
+
+    rol_val = user.rol.value if hasattr(user.rol, "value") else str(user.rol)
+    return {
+        "id": user.id,
+        "user_id": user.id,
+        "email": user.email,
+        "rol": rol_val,
+    }
